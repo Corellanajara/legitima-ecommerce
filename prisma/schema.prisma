@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String?
+  order       Int       @default(0)
+  active      Boolean   @default(true)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  description   String
+  shortDesc     String?
+  price         Int
+  compareAt     Int?
+  sku           String?        @unique
+  stock         Int            @default(0)
+  weightGr      Int?
+  active        Boolean        @default(true)
+  featured      Boolean        @default(false)
+  brand         String?
+  flavor        String?
+  servings      Int?
+  images        ProductImage[]
+  categoryId    String?
+  category      Category?      @relation(fields: [categoryId], references: [id])
+  orderItems    OrderItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  phone     String?
+  firstName String
+  lastName  String
+  rut       String?
+  orders    Order[]
+  addresses Address[]
+  createdAt DateTime  @default(now())
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  street     String
+  number     String?
+  apt        String?
+  city       String
+  region     String
+  zipCode    String?
+  isDefault  Boolean  @default(false)
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  number          Int           @unique
+  customerId      String?
+  customer        Customer?     @relation(fields: [customerId], references: [id])
+  email           String
+  phone           String
+  firstName       String
+  lastName        String
+  rut             String?
+  shippingStreet  String
+  shippingNumber  String?
+  shippingApt     String?
+  shippingCity    String
+  shippingRegion  String
+  shippingZip     String?
+  notes           String?
+  subtotal        Int
+  shippingCost    Int           @default(0)
+  discount        Int           @default(0)
+  total           Int
+  couponCode      String?
+  shippingZoneId  String?
+  shippingZone    ShippingZone? @relation(fields: [shippingZoneId], references: [id])
+  status          String        @default("pending")
+  paymentStatus   String        @default("pending")
+  paymentMethod   String        @default("flow")
+  flowToken       String?
+  flowOrderId     String?
+  paidAt          DateTime?
+  items           OrderItem[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  price     Int
+  quantity  Int
+  image     String?
+}
+
+model Coupon {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  type      String
+  value     Int
+  minTotal  Int?
+  maxUses   Int?
+  uses      Int       @default(0)
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model ShippingZone {
+  id       String  @id @default(cuid())
+  name     String
+  regions  String
+  cost     Int     @default(0)
+  freeOver Int?
+  order    Int     @default(0)
+  active   Boolean @default(true)
+  orders   Order[]
+}
+
+model Setting {
+  key   String @id
+  value String
+}
